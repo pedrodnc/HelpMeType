@@ -2,6 +2,8 @@
 
 **Autocorrect for people who type fast on a real keyboard.** Like the one on your phone, but for Windows desktop apps. Works with your keyboard layout, offline, without AI.
 
+![HelpMeType in English: the typed text with its typos in red, the corrected text in green, and a counter reaching 11 typos fixed in 21 words](docs/demo-en.gif)
+
 [**Download HelpMeType.exe**](../../releases/latest) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 | You type | You get |
@@ -13,6 +15,15 @@
 | `getUserById`, `package.json`, `@jhon` | *(left alone)* |
 
 It corrects **English and Spanish**, both at once or just one. More languages are on the [roadmap](ROADMAP.md).
+
+<details>
+<summary><b>See it in Spanish</b></summary>
+
+![HelpMeType in Spanish: 11 typos fixed in 21 words, including missing accents and a missing space](docs/demo-es.gif)
+
+</details>
+
+<sub>Animations drawn from real recorded runs of version 3.2.0; not screenshots of the app.</sub>
 
 Most spell checkers assume you don't know how to spell a word. HelpMeType assumes you do, and that your fingers hit the neighbouring key.
 
