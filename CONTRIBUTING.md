@@ -4,7 +4,9 @@ Thanks for helping. Bug reports, word lists, translations and code are all welco
 
 ## Report a typo it got wrong
 
-Open an issue with what you typed, what came out, what you wanted, the words around it and the app. **Remove anything private first.**
+Use the [typo form](https://github.com/pedrodnc/HelpMeType/issues/new?template=typo.yml). It asks for what you typed, what came out and what you wanted. **Remove anything private first.**
+
+Found a security or privacy problem? Follow [SECURITY.md](SECURITY.md) instead.
 
 ## Code
 

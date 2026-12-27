@@ -1,0 +1,34 @@
+name: Bug
+description: It doesn't start, loses text, misbehaves in an app, or uses too many resources.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App you were typing in
+      placeholder: Discord, Firefox...
+  - type: textarea
+    id: status
+    attributes:
+      label: Status window
+      description: Right-click the tray icon > Status and diagnostics. It shows counters and the name of the current app, never what you typed.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: HelpMeType and Windows versions
+      placeholder: 3.2.0, Windows 11 25H2
+    validations:
+      required: true

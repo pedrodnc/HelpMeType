@@ -1,0 +1,44 @@
+name: Wrong or missed correction
+description: It changed a word it shouldn't have, or left a typo alone.
+labels: [typo]
+body:
+  - type: markdown
+    attributes:
+      value: "**Issues are public.** Replace names and anything private before posting."
+  - type: input
+    id: typed
+    attributes:
+      label: What you typed
+      description: Include two or three words on each side if you can. They affect the result.
+      placeholder: hasa visto losas fallos
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What came out
+      placeholder: hasa visto losas fallos
+    validations:
+      required: true
+  - type: input
+    id: wanted
+    attributes:
+      label: What you wanted
+      placeholder: has visto los fallos
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language setting
+      options: [Spanish and English, Spanish only, English only]
+  - type: input
+    id: layout
+    attributes:
+      label: Keyboard layout
+      placeholder: Spanish QWERTY, US QWERTY, AZERTY...
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 3.2.0
