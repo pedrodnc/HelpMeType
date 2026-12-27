@@ -15,7 +15,7 @@ public sealed class Parametros
     public float FaltaTilde = .15f, SobraTilde = 1.8f, Duplicada = 1.02f, SobraVecina = 1.1f, SobraOtra = 2.4f;
     public float CambiaVecina = 1.5f, CambiaOtra = 3.5f, Falta = 1.42f, FaltaDoble = 1.2f, FaltaH = 1.2f, Permuta = 1.3f;
     public double PesoContexto = .7, Desconocida = -8.8, DescuentoFrecuencia = .6, BonoMayuscula = .5;
-    public double Umbral = 1.0, UmbralTilde = .4, UmbralReal = 2.85, UmbralRara = 1.35, UmbralRival = .35, ExtraCorta = .5;
+    public double Umbral = 1.0, UmbralTilde = .4, UmbralReal = 2.85, UmbralRara = 1.35, UmbralRival = .35, ExtraCorta = .5, PorLetra = .5, ExtraSiguiente = .2, CosteUnion = 2.6;
 }
 
 public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? parametros = null)
@@ -24,6 +24,8 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
     public Nivel Nivel = Nivel.Normal;
     /// <summary>null = automático; 0 = español; 1 = inglés.</summary>
     public int? IdiomaFijo;
+    /// <summary>Idioma que se supone al empezar una frase, antes de tener contexto: positivo = español, negativo = inglés.</summary>
+    public double IdiomaInicial = .7;
     public Modelo Modelo => m;
     const int MaxLargo = 24, MaxProf = 30;
 
@@ -76,7 +78,7 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
         if (valida) original = Puntuar(id, w1, w2, pes, sig);
         else
         {
-            original = P.Desconocida;
+            original = P.Desconocida - P.PorLetra * Math.Max(0, w.Length - 7); // cuanto más larga, menos probable que sea una palabra real desconocida
             if (id > Modelo.Inicio) original = Math.Max(original, Math.Max(m.LogEs[id], m.LogEn[id]) - P.DescuentoFrecuencia);
             if (mayuscula && contexto.Count > 0) original += P.BonoMayuscula;
             if (sig != Modelo.Unk) original -= 3.5; // compensa el factor de la palabra siguiente
@@ -96,6 +98,8 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
             if (s > pm) { if (mejor >= 0 && !MismaBase(mejor, c)) segundo = pm; pm = s; mejor = c; }
             else if (s > segundo && !MismaBase(mejor, c)) segundo = s;
         }
+        if (!valida && !mayuscula && sig == Modelo.Unk && Separar(w, w1, w2, pes) is { } par && par.nota > Math.Max(pm, original + P.Umbral + Ajuste) && !personal.Rechazada(w, par.texto))
+            return new(par.texto, Motivo.Corregida, par.nota - original);
         if (mejor < 0) return no with { Motivo = valida ? Motivo.Conocida : Motivo.SinCandidatos };
 
         double margen = pm - original; bool soloTilde = Teclado.SinTildes(m.Palabras[mejor]) == Teclado.SinTildes(w);
@@ -108,6 +112,7 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
         }
         double umbral = (!valida ? P.Umbral : soloTilde ? P.UmbralTilde : real) + Ajuste;
         if (w.Length <= 4 && !soloTilde && !valida) umbral += P.ExtraCorta;
+        if (sig != Modelo.Unk) umbral += P.ExtraSiguiente; // cambiar una palabra ya escrita pide más evidencia
         string texto = Caja(palabra, m.Palabras[mejor], m.Canonica[mejor]);
         if (margen < umbral || (!soloTilde && pm - segundo < P.UmbralRival + Math.Max(0, Ajuste) / 2))
             return new(palabra, valida ? Motivo.Conocida : Motivo.Dudosa, margen, texto);
@@ -131,6 +136,13 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
         return sal is null ? null : Caja(actual, sal, null);
     }
 
+    /// <summary>Segunda oportunidad para una palabra que se dejó igual, ahora que se conoce la siguiente («hasa visto» → «has visto»).</summary>
+    public string? Reconsiderar(string escrita, string actual, IReadOnlyList<string> contexto, string siguiente)
+    {
+        if (escrita != actual || escrita.Length < 3 || !EsAnalizable(siguiente) || !EsValida(siguiente)) return null;
+        var r = Corregir(escrita, contexto, contexto.Count > 0, siguiente); return r.Motivo == Motivo.Corregida ? r.Texto : null;
+    }
+
     IEnumerable<int> Variantes(string w)
     {
         string b = Teclado.SinTildes(w); int id = m.Id(b);
@@ -145,6 +157,21 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
 
     bool MismaBase(int a, int b) => Teclado.SinTildes(m.Palabras[a]) == Teclado.SinTildes(m.Palabras[b]);
 
+    /// <summary>Espacio omitido: «dela» → «de la». Solo dos palabras corrientes, sin otras erratas y que suelan ir juntas.</summary>
+    (string texto, double nota)? Separar(string w, int w1, int w2, double pes)
+    {
+        (string, double)? r = null; double mejor = double.NegativeInfinity;
+        for (int i = 1; i < w.Length; i++)
+        {
+            int a = m.Id(w[..i]), b = m.Id(w[i..]); if (a <= Modelo.Inicio || b <= Modelo.Inicio || (m.Marcas[a] & (Marca)27) == 0 || (m.Marcas[b] & (Marca)27) == 0) continue;
+            if (Math.Max(m.LogEs[a], m.LogEn[a]) < -4.5 || Math.Max(m.LogEs[b], m.LogEn[b]) < -5) continue;
+            double junto = pes * m.Prob(0, Modelo.Unk, a, b) + (1 - pes) * m.Prob(1, Modelo.Unk, a, b), suelto = .12 * Math.Pow(10, Math.Max(m.LogEs[b], m.LogEn[b])); if (junto < 3 * suelto) continue;
+            double s = Puntuar(a, w1, w2, pes, Modelo.Unk) + P.PesoContexto * Math.Log10(junto) - P.CosteUnion;
+            if (s > mejor) { mejor = s; r = (w[..i] + " " + w[i..], s); }
+        }
+        return r;
+    }
+
     double Puntuar(int c, int w1, int w2, double pes, int sig)
     {
         double p = pes * m.Prob(0, w1, w2, c) + (1 - pes) * m.Prob(1, w1, w2, c);
@@ -158,7 +185,7 @@ public sealed class MotorCorreccion(Modelo m, Personal personal, Parametros? par
     public double ProbEspanol(IReadOnlyList<string> contexto)
     {
         if (IdiomaFijo is { } f) return f == 0 ? .98 : .02;
-        double s = .7;
+        double s = IdiomaInicial;
         for (int i = Math.Max(0, contexto.Count - 8); i < contexto.Count; i++)
         {
             int id = m.Id(contexto[i].ToLowerInvariant());

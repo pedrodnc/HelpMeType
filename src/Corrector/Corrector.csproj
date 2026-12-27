@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>Corrector</AssemblyName>
+    <AssemblyName>HelpMeType</AssemblyName>
+    <Product>HelpMeType</Product>
     <RootNamespace>Corrector.App</RootNamespace>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- Solo por System.Windows.Automation (detección de contraseñas y de la posición del cursor). -->

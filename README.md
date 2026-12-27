@@ -1,72 +1,103 @@
-# Corrector de teclado
+# HelpMeType
 
-Autocorrector para Windows que arregla las erratas mientras escribes, como el del móvil pero pensado para un teclado físico. Español e inglés. Funciona sin conexión y no usa IA.
+**Autocorrect for people who type fast on a real keyboard.** Like the one on your phone, but for Windows desktop apps. Works with your keyboard layout, offline, without AI.
 
-> **English:** real-time, system-wide autocorrect for physical keyboards on Windows (Spanish and English). Offline, no AI, ~50 MB of RAM. Corrections run inside the low-level keyboard hook, so fast typing never races with them.
+[**Download HelpMeType.exe**](../../releases/latest) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-| Escribes | Sale |
+| You type | You get |
 |---|---|
-| `hols amifo eestamos lkistos para hganar` | hola amigo estamos listos para ganar |
-| `ejecxutado`, `trodsoas`, `ghithub` | ejecutado, todos, GitHub |
-| `programacion`, `no se si esta aqui` | programación, no sé si está aquí |
-| `getUserById`, `package.json`, `@amifo` | *(sin cambios)* |
+| `thge build is brokwen agaion` | the build is broken again |
+| `can you chekc the lkogs plwase` | can you check the logs please |
+| `lets meeet tomorroew` | lets meet tomorrow |
+| `hols amifo, comno estas` | hola amigo, como estas |
+| `getUserById`, `package.json`, `@jhon` | *(left alone)* |
 
-## Instalar
+It corrects **English and Spanish**, both at once or just one. More languages are on the [roadmap](ROADMAP.md).
 
-1. Descarga `Corrector.exe` de [Releases](../../releases).
-2. Haz doble clic y pulsa **Instalar** (o **Probar sin instalar**).
+Most spell checkers assume you don't know how to spell a word. HelpMeType assumes you do, and that your fingers hit the neighbouring key.
 
-No necesita administrador. Si falta [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0), Windows te ofrece descargarlo. Para quitarlo: *Configuración > Aplicaciones instaladas*.
+## Install
 
-**El ejecutable no está firmado.** SmartScreen puede avisar: *Más información > Ejecutar de todas formas*. Si tienes activado el Control inteligente de aplicaciones, Windows lo bloqueará. También puedes [compilarlo](#compilar) tú.
+1. Download `HelpMeType.exe` from [Releases](../../releases/latest) and double-click it.
+2. Choose whether it should **always start with Windows**, then press **Install**. **Try without installing** runs it as is.
 
-## Usar
+No admin rights needed. If [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) is missing, Windows offers to download it. Uninstall from *Settings > Installed apps*. You can change the startup option later from the tray icon.
 
-- Corrige al pulsar espacio o Intro, también con puntuación pegada.
-- **Ctrl+Retroceso** justo después deshace la corrección y la recuerda.
-- Si borras una palabra y la reescribes igual dos veces, la aprende.
-- Doble clic en el icono verde «ñ» de la bandeja para pausar. Clic derecho: agresividad, idioma, diagnóstico.
+**The executable is not signed yet**, so SmartScreen may warn you (*More info > Run anyway*). If Smart App Control is on, Windows will block it. You can always [build it yourself](#build).
 
-Viene activado para ChatGPT, Claude, WhatsApp, Discord, Obsidian, Brave, Chrome, Edge, Firefox, Opera y Vivaldi. Puedes añadir otras en *Editar configuración*. En cualquier otra aplicación (IDE, terminales, juegos) ni siquiera escucha el teclado.
+The interface is in English, or in Spanish if your Windows is.
 
-## Privacidad
+## Use
 
-Un corrector ve lo que escribes, así que conviene saber qué hace:
+- It corrects when you press space or Enter, with or without punctuation.
+- **Ctrl+Backspace** right after a correction undoes it, and HelpMeType remembers.
+- Delete a word and retype it the same way twice, and it learns the fix.
+- Double-click the green **ñ** tray icon to pause. Right-click to choose **Spanish and English**, **Spanish only** or **English only**, and for strictness, startup and diagnostics.
 
-- No abre ninguna conexión de red.
-- Mantiene en memoria solo lo tecleado desde el último clic; no lo guarda en disco.
-- En contraseñas no lee nada. En navegadores solo corrige si Windows confirma que el campo no es de contraseña, y nunca en la barra de direcciones.
-- `personal.json` guarda las palabras sueltas que rechazas o que aprende.
-- El registro de palabras para diagnóstico está apagado y pide confirmación.
+It is enabled for ChatGPT, Claude, WhatsApp, Discord, Obsidian, Brave, Chrome, Edge, Firefox, Opera and Vivaldi. Add any other app in the settings file. **You don't need any of these apps, nor an account**: they are just the programs it watches by default. Everywhere else (IDEs, terminals, games) it doesn't even listen to the keyboard.
 
-## Cómo funciona
+## Privacy
 
-1. **Captura sin carreras.** Windows no entrega la siguiente tecla hasta que termina el gancho de teclado. Al llegar el espacio se calcula la corrección, se inyecta y después se deja pasar el espacio.
-2. **Candidatos por coste físico.** Una tecla vecina, repetida, sobrante, omitida o permutada tiene su propio coste. Se buscan en un árbol de 230.000 palabras.
-3. **Contexto.** Una tabla de frecuencias de grupos de dos y tres palabras decide entre candidatos y tildes. La palabra siguiente puede cambiar la tilde de la anterior.
+An autocorrector sees what you type, so here is exactly what it does:
 
-El detalle, la comparativa con SymSpell y el corrector de Windows, y las pruebas están en [docs/evaluacion.md](docs/evaluacion.md).
+- It never opens a network connection.
+- It keeps only what you typed since your last click, in memory, never on disk.
+- It reads nothing in password fields. In browsers it only acts once Windows confirms the field is not a password, and never in the address bar.
+- `personal.json` stores the single words you reject or teach it.
+- Word logging for diagnostics is off and asks before turning on.
 
-| Conjunto reservado, nivel Normal | |
+## Keyboard layouts
+
+QWERTY, AZERTY, QWERTZ, Dvorak or any other Latin layout: HelpMeType asks Windows which letter is on each physical key and follows you when you switch. Reading the real layout matters: with simulated Dvorak typos it fixes 90 % of English mistakes, against 77 % when assuming QWERTY.
+
+It can't see remapping done inside the keyboard's own firmware.
+
+## Resource usage
+
+Measured on Windows 11 with a Ryzen 7 5800X:
+
+| | |
 |---|---|
-| Erratas en español corregidas | 88,8 % |
-| Erratas en inglés corregidas | 86,2 % |
-| Tildes repuestas | 83,6 % |
-| Palabras correctas dañadas (es / en) | 0,13 % / 0,00 % |
+| Private memory | 48 MB |
+| Working set | about 120 MB |
+| CPU, idle | 0.1 % of one core |
+| CPU, startup | 2.4 s, once |
+| Time per word (engine) | 0.15 ms median, 4.4 ms p99 |
+| Time per word (in a real window) | 0.2 ms median, about 20 ms p99 |
+| Disk | 27 MB |
+| Network | none |
 
-Las erratas de evaluación son sintéticas.
+The tray menu shows live figures for your own machine.
 
-## Limitaciones
+## Accuracy
 
-- Una errata que forma otra palabra válida (`uy` por `y`) casi nunca se detecta.
-- Las tildes que dependen del sentido (`él`/`el`) fallan a veces.
-- Justo después de un clic, si la aplicación no informa de la posición del cursor, la primera palabra no se corrige.
-- Los editores de código web no se distinguen de un campo normal: pausa el corrector al usarlos.
-- Solo teclados QWERTY; las teclas vecinas siguen la distribución española.
+On 3,787 held-out sentences with synthetic typos, default strictness:
 
-## Compilar
+| | |
+|---|---|
+| English typos fixed | 88.3 % |
+| Spanish typos fixed | 91.1 % |
+| Missing Spanish accents restored | 83.6 % |
+| Correct words damaged (English / Spanish) | 0.00 % / 0.14 % |
 
-Con el SDK de .NET 10:
+See [docs/evaluation.md](docs/evaluation.md) for the method and a comparison with SymSpell and the Windows spell checker.
+
+## How it works
+
+1. **No races.** Windows doesn't deliver the next key until the keyboard hook returns. On space, HelpMeType computes the fix, injects it, and only then lets the space through.
+2. **Physical cost.** Neighbouring, doubled, extra, missing and swapped keys each have a cost. Which keys are neighbours is read from your active Windows layout. Candidates come from a weighted search over 230,000 words.
+3. **Context.** Two- and three-word frequency tables choose between candidates and accents. The next word can fix the previous one.
+
+## Known limits
+
+- Typos that form another valid word are often missed.
+- Accents that depend on meaning (`él`/`el`) are sometimes wrong.
+- Right after a click, the first word is left alone if the app doesn't report the cursor position.
+- Web code editors look like normal fields: pause HelpMeType there.
+
+## Build
+
+With the .NET 10 SDK:
 
 ```
 dotnet publish src/Corrector -c Release --self-contained false -o publicado
@@ -74,14 +105,6 @@ set CORRECTOR_MODELO=%CD%\modelo\modelo.bin
 dotnet test tests -c Release
 ```
 
-| Carpeta | Contenido |
-|---|---|
-| `src/Motor` | Corrección y espejo de texto, sin dependencias de Windows |
-| `src/Corrector` | Ganchos, bandeja, accesibilidad e instalador |
-| `tools/Evaluar` | Mide el motor con `evaluacion/*.jsonl` |
-| `tools/Integracion` | Teclea de verdad en ventanas y navegadores y compara el resultado |
-| `tools/Construir` | Regenera el modelo a partir de los corpus |
+## License
 
-## Licencia
-
-Código: [MIT](LICENSE). `modelo/modelo.bin` y los datos de `evaluacion/` derivan de terceros y tienen [sus propias condiciones](licencias/TERCEROS.md).
+Code: [MIT](LICENSE). The language model and evaluation data derive from third parties and have [their own terms](licencias/THIRD_PARTY.md).

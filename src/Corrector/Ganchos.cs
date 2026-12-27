@@ -20,7 +20,7 @@ sealed unsafe class Ganchos : IDisposable
     readonly Configuracion _cfg; readonly MotorCorreccion _motor; readonly Espejo _espejo; readonly Sonda _sonda = new();
     public readonly Estadisticas Est = new();
     readonly Thread _hilo; uint _idHilo; readonly HookProc _pt, _pr; readonly WinEventProc _pe, _pf; readonly ManualResetEventSlim _listo = new();
-    nint _ht, _hr; nint _ventana; bool _estricta; int _epoca; Campo _campo = Campo.Desconocido; char _muerta; bool _esperaApostrofo, _soloCampo; string _idCampo = ""; bool _mayus; long _ultimoEvento;
+    nint _ht, _hr; nint _ventana; bool _estricta; int _epoca; Campo _campo = Campo.Desconocido; char _muerta; nint _hkl; bool _esperaApostrofo, _soloCampo; string _idCampo = ""; bool _mayus; long _ultimoEvento;
     readonly System.Collections.Concurrent.ConcurrentQueue<Action> _cola = new();
     public string Aplicacion { get; private set; } = "";
     public bool Instalado => _ht != 0;
@@ -175,7 +175,8 @@ sealed unsafe class Ganchos : IDisposable
         byte* e = stackalloc byte[256]; new Span<byte>(e, 256).Clear(); char* b = stackalloc char[8];
         if (Pulsada(VK_SHIFT)) e[VK_SHIFT] = 0x80; if (_mayus) e[VK_CAPITAL] = 1; if (altgr) { e[VK_CONTROL] = 0x80; e[VK_MENU] = 0x80; }
         var hilo = GetWindowThreadProcessId(_ventana, out _);
-        int n = ToUnicodeEx((uint)vk, sc, e, b, 8, 4 /* no altera el estado de teclas muertas */, GetKeyboardLayout(hilo));
+        nint hkl = GetKeyboardLayout(hilo); if (hkl != _hkl) { _hkl = hkl; Teclado.Establecer(Distribucion.Filas(hkl)); }
+        int n = ToUnicodeEx((uint)vk, sc, e, b, 8, 4 /* no altera el estado de teclas muertas */, _hkl);
         if (n < 0) { if (_muerta != '\0') { _espejo.Escribir(_muerta); _espejo.Escribir(b[0]); _muerta = '\0'; } else _muerta = b[0]; return; }
         if (n == 0) return;
         if (_muerta != '\0')

@@ -342,3 +342,11 @@ tmux
 vim
 neovim
 gradlew
+opensource
+readmes
+roadmap
+portfolio
+portfolios
+autostart
+mockup
+mockups

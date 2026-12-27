@@ -4,14 +4,16 @@ using System.Globalization;
 using System.Text.Json;
 using Corrector.Motor;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-var par = new Parametros(); var nivel = Nivel.Normal; string? fallos = null; var archivos = new List<string>(); int maxFallos = 60;
+var par = new Parametros(); var nivel = Nivel.Normal; double inicial = .7; string? fallos = null; var archivos = new List<string>(); int maxFallos = 60;
 for (int i = 1; i < args.Length; i++)
     if (args[i] == "--nivel") nivel = Enum.Parse<Nivel>(args[++i]);
+    else if (args[i] == "--ingles") inicial = -.7;
+    else if (args[i] == "--filas") Teclado.Establecer(args[++i].Split(','));
     else if (args[i] == "--fallos") fallos = args[++i];
     else if (args[i] == "--set") { var kv = args[++i].Split('='); var f = typeof(Parametros).GetField(kv[0])!; f.SetValue(par, Convert.ChangeType(double.Parse(kv[1], CultureInfo.InvariantCulture), f.FieldType)); }
     else archivos.Add(args[i]);
 if (args.Contains("--ajustar")) { archivos.Remove("--ajustar"); Ajuste.Ejecutar(args[0], archivos, par); return; }
-var sw = Stopwatch.StartNew(); using var modelo = new Modelo(args[0]); var motor = new MotorCorreccion(modelo, new Personal(), par) { Nivel = nivel }; double carga = sw.Elapsed.TotalSeconds;
+var sw = Stopwatch.StartNew(); using var modelo = new Modelo(args[0]); var motor = new MotorCorreccion(modelo, new Personal(), par) { Nivel = nivel, IdiomaInicial = inicial }; double carga = sw.Elapsed.TotalSeconds;
 for (int i = 0; i < 300; i++) motor.Corregir("tecxlaado", ["mi"]);
 var res = new SortedDictionary<string, int[]>(); var ms = new List<double>();
 foreach (var l in archivos.SelectMany(File.ReadLines))
@@ -24,7 +26,7 @@ foreach (var l in archivos.SelectMany(File.ReadLines))
     {
         long t = Stopwatch.GetTimestamp(); var o = motor.Corregir(a[i], ctx); sal[i] = o.Texto; ctx.Add(o.Texto);
         // Con la palabra nueva como contexto derecho se revisa la tilde de la anterior.
-        if (i > 0 && motor.RevisarAnterior(a[i - 1], sal[i - 1], ctx.Take(i - 1).ToList(), o.Texto) is { } rev) { sal[i - 1] = rev; ctx[i - 1] = rev; }
+        if (i > 0 && (motor.RevisarAnterior(a[i - 1], sal[i - 1], ctx.Take(i - 1).ToList(), o.Texto) ?? motor.Reconsiderar(a[i - 1], sal[i - 1], ctx.Take(i - 1).ToList(), o.Texto)) is { } rev) { sal[i - 1] = rev; ctx[i - 1] = rev; }
         ms.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds);
     }
     for (int i = 0; i < a.Length; i++)

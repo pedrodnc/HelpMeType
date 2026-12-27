@@ -24,13 +24,15 @@ jobs:
         run: dotnet publish src/Corrector -c Release --self-contained false -o publicado
       - uses: actions/upload-artifact@v4
         with:
-          name: Corrector
-          path: publicado/Corrector.exe
+          name: HelpMeType
+          path: publicado/HelpMeType.exe
       - name: Crear release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd publicado && sha256sum Corrector.exe > SHA256.txt)
-          gh release create "$GITHUB_REF_NAME" publicado/Corrector.exe publicado/SHA256.txt --title "$GITHUB_REF_NAME" --generate-notes
+          (cd publicado && sha256sum HelpMeType.exe > SHA256.txt)
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > publicado/NOTES.md
+          test -s publicado/NOTES.md
+          gh release create "$GITHUB_REF_NAME" publicado/HelpMeType.exe publicado/SHA256.txt --title "HelpMeType $GITHUB_REF_NAME" --notes-file publicado/NOTES.md

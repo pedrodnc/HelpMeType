@@ -89,7 +89,8 @@ public sealed class Espejo(MotorCorreccion motor, Personal personal)
         if (pPalabra != null && a == 0 && _previa is { } prev && prev.pos == pIni + _pos0)
         {
             string escritaAntes = prev.escrita.Equals(prev.final, StringComparison.Ordinal) ? pPalabra : prev.escrita;
-            if (motor.RevisarAnterior(escritaAntes, pPalabra, ctx.Take(ctx.Count - 1).ToList(), r.Texto) is { } rev)
+            var antes = ctx.Take(ctx.Count - 1).ToList(); string sigue = r.Texto.Split(' ')[0];
+            if ((motor.RevisarAnterior(escritaAntes, pPalabra, antes, sigue) ?? motor.Reconsiderar(escritaAntes, pPalabra, antes, sigue)) is { } rev)
             {
                 Avisar(Suceso.TildeRevisada, pPalabra, rev); pares.Add((pPalabra, rev));
                 nuevo = rev + _t.ToString(pIni + pPalabra.Length, ini - pIni - pPalabra.Length) + nuevo; desde = pIni;
@@ -138,11 +139,11 @@ public sealed class Espejo(MotorCorreccion motor, Personal personal)
             int e = i; while (e > 0 && char.IsWhiteSpace(_t[e - 1])) { if (_t[e - 1] == '\n') return Dar(); e--; }
             if (e == 0) { inicio = _borde; break; }
             int s = e; while (s > 0 && !char.IsWhiteSpace(_t[s - 1])) s--;
-            if (s == 0 && !_borde) { inicio = false; break; }
+            bool dudoso = s == 0 && !_borde; // puede ser media palabra: sirve de contexto, pero no se toca
             string f = _t.ToString(s, e - s); if (f[^1] is '.' or '!' or '?' or ':' or '…') break;
             string p = f.Trim('¿', '¡', '(', '"', '\'', ',', ';', ')', '*', '«', '»');
-            if (l.Count == 0 && p == f && i - e == 1) { pIni = s; pPal = p; }
-            l.Add(p.Length > 0 ? p : "<unk>"); if (f[0] is '¿' or '¡') break; i = s;
+            if (l.Count == 0 && p == f && i - e == 1 && !dudoso) { pIni = s; pPal = p; }
+            l.Add(p.Length > 0 ? p : "<unk>"); if (dudoso) { inicio = false; break; } if (f[0] is '¿' or '¡') break; i = s;
         }
         if (l.Count == 10) inicio = false;
         return Dar();

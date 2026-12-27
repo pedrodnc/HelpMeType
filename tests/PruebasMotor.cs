@@ -34,6 +34,7 @@ public sealed class Campo
     public override string ToString() => Texto.ToString();
 }
 
+[Collection("teclado")]
 public class PruebasMotor(Entorno en) : IClassFixture<Entorno>
 {
     Campo Nuevo(string previo = "", bool borde = true, string? ruta = null) => new(en.Modelo, previo, borde, ruta);
@@ -93,6 +94,12 @@ public class PruebasMotor(Entorno en) : IClassFixture<Entorno>
         }
         finally { File.Delete(f); }
     }
+
+    [Theory]
+    [InlineData("hasa visto esto ", "has visto esto ")] [InlineData("hasa visto losas fallos ", "has visto los fallos ")] [InlineData("es porfavor ", "es por favor ")] [InlineData("estoy enel trabajo ", "estoy en el trabajo ")] [InlineData("un proyecto opensopurce ", "un proyecto opensource ")]
+    public void ErratasRealesDelChat(string a, string b) => Assert.Equal(b, Nuevo().Teclear(a).ToString());
+
+    [Fact] public void LaPrimeraPalabraTrasUnClicSirveDeContexto() => Assert.Equal("varias cosas ", Nuevo(borde: false).Teclear("varias coias ").ToString());
 
     [Fact] public void TildePorContextoDerecho() => Assert.Equal("no sé si está aquí ", Nuevo().Teclear("no se si esta aqui ").ToString());
 

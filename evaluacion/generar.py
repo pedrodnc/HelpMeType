@@ -3,8 +3,9 @@ Uso: python generar.py <spa_sentences.tsv> <eng_sentences.tsv> <lexico_bruto.tsv
 Las frases de Tatoeba NO se usan para entrenar el modelo de lenguaje."""
 import sys,random,re,json,unicodedata,os
 AQUI=os.path.dirname(os.path.abspath(__file__))
-FILAS=['qwertyuiop','asdfghjklñ','zxcvbnm']
-POS={c:(i+[0,.25,.75][j],j) for j,f in enumerate(FILAS) for i,c in enumerate(f)}
+# FILAS="azertyuiop,qsdfghjklm,wxcvbn" y SALIDA=<carpeta> permiten generar otra distribución.
+FILAS=os.environ.get('FILAS','qwertyuiop,asdfghjklñ,zxcvbnm').split(',')
+POS={c:(i+[0,.25,.75][j],j) for j,f in enumerate(FILAS) for i,c in enumerate(f) if c!=' '}
 VEC={a:[b for b in POS if b!=a and abs(POS[a][1]-POS[b][1])<=1 and abs(POS[a][0]-POS[b][0])<=1.05] for a in POS}
 def sin(s): return ''.join(c for c in unicodedata.normalize('NFD',s) if c!='\u0301')
 def sint(s): return unicodedata.normalize('NFC',sin(s))
@@ -50,7 +51,7 @@ def main():
         add(part,'tec_limpio',t,t)
         for _ in range(8): add(part,'tec_erratas',ruido(t),t)
     for k,v in out.items():
-        with open(f'{AQUI}/{k}.jsonl','w',encoding='utf8',newline='\n') as o:
+        with open(f"{os.environ.get('SALIDA',AQUI)}/{k}.jsonl",'w',encoding='utf8',newline='\n') as o:
             for x in v: o.write(json.dumps(x,ensure_ascii=False)+'\n')
         print(k,len(v),sum(len(x['entrada']) for x in v))
 if __name__=='__main__': main()
