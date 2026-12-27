@@ -16,12 +16,9 @@
 
 It corrects **English and Spanish**, both at once or just one. More languages are on the [roadmap](ROADMAP.md).
 
-<details>
-<summary><b>See it in Spanish</b></summary>
+### In Spanish
 
 ![HelpMeType in Spanish: 11 typos fixed in 21 words, including missing accents and a missing space](docs/demo-es.gif)
-
-</details>
 
 <sub>Animations drawn from real recorded runs of version 3.2.0; not screenshots of the app.</sub>
 
