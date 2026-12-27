@@ -1,0 +1,41 @@
+# Frases correctas en el estilo de uso previsto (español con términos técnicos e inglés). Escritas para la evaluación.
+quiero pasar a limpio todos los proyectos que tengo guardados en el repo de GitHub
+sube el contenedor de Docker al servidor y reinicia el servicio
+el backend devuelve un error cuando hago login con el token caducado
+haz un commit con los cambios y luego un push a la rama principal
+el deploy ha fallado porque falta una variable de entorno
+revisa el código del componente y dime si hay algún bug
+no me funciona el script de Python en Windows
+abre una pull request con el refactor del módulo de pagos
+el endpoint tarda demasiado y la consulta no usa el índice
+puedes explicarme cómo funciona el hook de React
+estoy usando Kubernetes con tres nodos y uno se cae siempre
+la API devuelve un JSON vacío si el usuario no existe
+necesito un prompt para que el modelo resuma los logs
+he configurado el teclado Keychron con AutoHotkey y va perfecto
+el frontend no carga los estilos en Firefox pero en Chrome sí
+cambia el nombre de la función getUserById por algo más claro
+instala las dependencias con npm y ejecuta los tests
+qué diferencia hay entre un proceso y un hilo en Java
+el workflow de n8n se ha quedado colgado otra vez
+hola tío qué tal vas con el proyecto de Laura
+jajaja vale pues luego te llamo y lo vemos
+mañana he quedado con Marcos en Vallecas para comer
+no sé si llegaré a tiempo porque hay mucho tráfico
+esta noche jugamos al Minecraft con Dani y Rubén
+me flipa cómo ha quedado la interfaz nueva
+el merge ha dado conflictos en el archivo package.json
+creo que el problema está en el middleware de autenticación
+hazme un resumen del issue y propón una solución sencilla
+la caché de Redis no se invalida al actualizar el producto
+esto lo hacemos con un webhook y nos olvidamos
+please check the logs and restart the worker
+the build is broken after the last merge
+can you review my pull request when you have time
+I think we should refactor this module before the release
+let me know if the server is still down
+según la documentación el parámetro es opcional
+quita el console.log y añade un test para ese caso
+el modelo local de Qwen responde más lento que DeepSeek
+vamos a usar SQLite porque es más sencillo de desplegar
+cuando termines avísame y lo subimos a producción

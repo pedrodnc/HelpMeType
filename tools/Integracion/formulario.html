@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Prueba de formulario del corrector (no toques el teclado)</title>
+<input id="u" autofocus placeholder="usuario"><br><input id="p" type="password"><br><textarea id="t" rows="8" cols="70"></textarea>
+<script>const $=i=>document.getElementById(i);$("u").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("p").focus()}};$("p").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("t").focus()}};
+let z=null;setInterval(()=>{const t=JSON.stringify([$("u").value,$("p").value,$("t").value]);if(t!==z){z=t;fetch("/",{method:"POST",body:t})}},80)</script>

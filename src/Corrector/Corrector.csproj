@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Corrector</AssemblyName>
+    <RootNamespace>Corrector.App</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Solo por System.Windows.Automation (detección de contraseñas y de la posición del cursor). -->
+    <UseWPF>true</UseWPF>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <!-- El gancho necesita código optimizado desde la primera palabra. -->
+    <TieredCompilation>false</TieredCompilation>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="../../modelo/modelo.bin" LogicalName="modelo.bin"/></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Motor/Motor.csproj"/></ItemGroup>
+  <ItemGroup><Using Remove="System.Windows"/><Using Include="System.IO"/></ItemGroup>
+</Project>

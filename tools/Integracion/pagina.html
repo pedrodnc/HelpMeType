@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Prueba del corrector (no toques el teclado)</title>
+<style>.ProseMirror{border:1px solid #888;min-height:380px;padding:8px;white-space:pre-wrap;font:16px sans-serif}</style><div id="e"></div>
+<script type="module">
+import {EditorState} from "https://esm.sh/prosemirror-state@1";import {EditorView} from "https://esm.sh/prosemirror-view@1?deps=prosemirror-state@1";
+import {schema} from "https://esm.sh/prosemirror-schema-basic@1";import {keymap} from "https://esm.sh/prosemirror-keymap@1?deps=prosemirror-state@1";import {baseKeymap} from "https://esm.sh/prosemirror-commands@1?deps=prosemirror-state@1";
+const v=new EditorView(document.getElementById("e"),{state:EditorState.create({schema,plugins:[keymap(baseKeymap)]})});v.focus();
+let u=null;setInterval(()=>{const t=v.state.doc.textBetween(0,v.state.doc.content.size,"\n");if(t!==u){u=t;fetch("/",{method:"POST",body:t})}},80);
+</script>
